@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Generated Mermaid renders
+.mermaid-tmp/
+*.svg.tmp
+
+# Local/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
