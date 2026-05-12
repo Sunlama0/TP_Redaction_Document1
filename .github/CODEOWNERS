@@ -1,0 +1,37 @@
+# CODEOWNERS - DCT SupEvents
+#
+# Owner par defaut : a remplacer par les handles GitHub reels du groupe
+# lorsque le depot distant sera cree. La repartition ci-dessous preserve
+# une responsabilite par zone documentaire.
+
+* @Sunlama0
+
+# Fondations DCT
+/README.md @Sunlama0
+/docs/01-page-de-garde.md @Sunlama0
+/docs/02-historique-revisions.md @Sunlama0
+/docs/03-glossaire.md @Sunlama0
+/docs/04-contexte-objectifs.md @Sunlama0
+/docs/05-perimetre-limites.md @Sunlama0
+
+# Architecture
+/docs/06-architecture-generale/ @Sunlama0
+
+# Conception detaillee, API et exigences
+/docs/07-conception-detaillee/ @Sunlama0
+/docs/08-interfaces-api.md @Sunlama0
+/docs/09-exigences-transverses.md @Sunlama0
+/docs/10-matrice-tracabilite.md @Sunlama0
+
+# ADR
+/docs/11-decisions-architecture/ADR-001-rabbitmq-broker.md @Sunlama0
+/docs/11-decisions-architecture/ADR-002-verrou-pessimiste-jauge.md @Sunlama0
+/docs/11-decisions-architecture/ADR-003-idempotence-ecritures.md @Sunlama0
+/docs/11-decisions-architecture/ @Sunlama0
+
+# Qualite documentaire et CI
+/.github/workflows/docs-quality.yml @Sunlama0
+/.markdownlint.json @Sunlama0
+/scripts/ @Sunlama0
+/docs/audit-qualite.md @Sunlama0
+/docs/ci-validation.md @Sunlama0

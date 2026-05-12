@@ -1,0 +1,42 @@
+name: DCT Quality Checks
+
+on:
+  pull_request:
+    paths:
+      - "**/*.md"
+      - ".markdownlint.json"
+      - ".github/workflows/docs-quality.yml"
+      - "scripts/**"
+
+jobs:
+  markdown-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install tools
+        run: |
+          npm install -g markdownlint-cli markdown-link-check @mermaid-js/mermaid-cli
+
+      - name: Lint Markdown
+        run: markdownlint "**/*.md" --ignore node_modules
+
+      - name: Check links
+        run: |
+          find . -name "*.md" -not -path "./node_modules/*" -print0 \
+            | xargs -0 -I{} markdown-link-check "{}" --quiet --retry
+
+      - name: Extract Mermaid blocks
+        run: node scripts/validate-mermaid-blocks.mjs
+
+      - name: Render Mermaid blocks
+        run: |
+          if [ -d .mermaid-tmp ]; then
+            find .mermaid-tmp -name "*.mmd" -print0 \
+              | xargs -0 -I{} mmdc -i "{}" -o "{}.svg"
+          fi
