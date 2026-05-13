@@ -1,6 +1,6 @@
 # Validation CI documentaire
 
-_Derniere mise a jour : 2026-05-12_
+_Derniere mise a jour : 2026-05-13_
 
 ## Objectif
 
@@ -27,13 +27,17 @@ Ce fichier trace la validation du workflow documentaire. Le workflow cible est [
 
 ## Resultat courant
 
-La DCT a passe les validations locales suivantes le 2026-05-12 :
+La DCT a passe les validations locales suivantes le 2026-05-13 :
 
 ```text
 npx --yes markdownlint-cli "**/*.md" --ignore node_modules
-Checked 22 markdown file(s); relative links OK.
+OK
 node scripts/validate-mermaid-blocks.mjs
+Extracted 13 Mermaid block(s).
+PowerShell loop over .mermaid-tmp/*.mmd with npx --yes @mermaid-js/mermaid-cli
 Rendered 13 Mermaid block(s).
+git diff --check
+OK
 ```
 
 La preuve visuelle de pull request sera ajoutee lorsque le depot distant sera cree.

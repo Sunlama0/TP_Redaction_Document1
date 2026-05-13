@@ -1,6 +1,6 @@
 # 7. Conception detaillee par module
 
-_Derniere mise a jour : 2026-05-12_
+_Derniere mise a jour : 2026-05-13_
 
 Cette section detaille trois modules critiques : TicketModule, PaymentModule et NotificationModule. Ils couvrent l'inscription, le paiement et les traitements asynchrones, c'est-a-dire le coeur operationnel de SupEvents.
 
@@ -12,10 +12,18 @@ TicketModule gere l'inscription d'un etudiant a un evenement, le cycle de vie du
 
 ### Contrat d'interface
 
-- Endpoints exposes : `POST /api/v1/events/{eventId}/tickets`, `GET /api/v1/tickets/{ticketId}`, `DELETE /api/v1/tickets/{ticketId}`, `POST /api/v1/tickets/{ticketId}/check-in`.
-- Evenements publies : `ticket.confirmed` sur `tickets.events.v1`.
-- Evenements consommes : `payment.failed` pour annuler un ticket pending lie a un paiement echoue ; `event.cancelled` pour annuler les tickets d'un evenement.
-- Appels sortants : EventModule pour verifier la jauge, PaymentModule pour initier les paiements, PostgreSQL pour persister le ticket, RabbitMQ pour publier la confirmation.
+| Type | Contrat |
+|---|---|
+| Endpoint REST | `POST /api/v1/events/{eventId}/tickets` - `201`, `400`, `401`, `403`, `404`, `409`, `422`, `429`. |
+| Endpoint REST | `GET /api/v1/tickets/{ticketId}` - `200`, `401`, `403`, `404`. |
+| Endpoint REST | `DELETE /api/v1/tickets/{ticketId}` - `200`, `401`, `403`, `404`, `409`, `422`. |
+| Endpoint REST | `POST /api/v1/tickets/{ticketId}/check-in` - `200`, `400`, `401`, `403`, `404`, `409`. |
+| Evenement publie | `ticket.confirmed` sur `tickets.events.v1`. |
+| Evenements consommes | `payment.failed` pour annuler un ticket pending lie a un paiement echoue ; `event.cancelled` pour annuler les tickets d'un evenement. |
+| Appel sortant | EventModule, appel interne HTTP/service, pour verifier jauge et statut de publication. |
+| Appel sortant | PaymentModule, appel interne HTTP/service, pour initier un PaymentIntent si le billet est payant. |
+| Appel sortant | PostgreSQL, SQL/TCP `5432`, pour persister tickets, transitions d'etat et verrous de jauge. |
+| Appel sortant | RabbitMQ, AMQP `5672`, pour publier les confirmations de ticket. |
 
 ### Architecture interne
 
@@ -97,10 +105,16 @@ PaymentModule orchestre Stripe, verifie les webhooks, maintient l'etat de paieme
 
 ### Contrat d'interface
 
-- Endpoints exposes : `POST /api/v1/payments/{ticketId}/intent`, `POST /api/v1/payments/webhook`.
-- Evenements publies : `payment.failed` sur `payments.events.v1`, `ticket.confirmed` apres capture reussie.
-- Evenements consommes : aucun dans la version initiale.
-- Appels sortants : Stripe HTTPS API, PostgreSQL, RabbitMQ.
+| Type | Contrat |
+|---|---|
+| Endpoint REST | `POST /api/v1/payments/{ticketId}/intent` - `200`, `201`, `401`, `403`, `404`, `409`, `502`. |
+| Endpoint REST | `POST /api/v1/payments/webhook` - `200`, `400`, `401`, `409`. Authentification par `Stripe-Signature`, sans JWT. |
+| Evenements publies | `payment.failed` sur `payments.events.v1` ; `ticket.confirmed` sur `tickets.events.v1` apres capture reussie. |
+| Evenements consommes | Aucun evenement metier dans la version initiale. |
+| Appel sortant | Stripe HTTPS API `443`, pour creer ou recuperer un PaymentIntent avec cle d'idempotence. |
+| Appel sortant | PostgreSQL, SQL/TCP `5432`, pour persister paiements, transitions de ticket et references Stripe. |
+| Appel sortant | Redis `6379`, pour dedupliquer temporairement les webhooks ou intentions traitees. |
+| Appel sortant | RabbitMQ, AMQP `5672`, pour publier `payment.failed` et `ticket.confirmed`. |
 
 ### Architecture interne
 
@@ -187,10 +201,14 @@ NotificationModule transforme les evenements metier en notifications email ou in
 
 ### Contrat d'interface
 
-- Endpoints exposes : aucun endpoint public dans la version initiale.
-- Evenements publies : aucun evenement metier public ; publication technique possible vers DLQ.
-- Evenements consommes : `ticket.confirmed`, `payment.failed`, `event.cancelled`.
-- Appels sortants : SendGrid HTTPS API, PostgreSQL pour tracer l'envoi, RabbitMQ pour consommer et replanifier.
+| Type | Contrat |
+|---|---|
+| Endpoint REST | Aucun endpoint public dans la version initiale ; le module est declenche par messages asynchrones. |
+| Evenements publies | Aucun evenement metier public ; publication technique possible vers DLQ de domaine. |
+| Evenements consommes | `ticket.confirmed` depuis `tickets.events.v1`, `payment.failed` depuis `payments.events.v1`, `event.cancelled` depuis `events.events.v1`. |
+| Appel sortant | SendGrid HTTPS API `443`, pour envoyer les emails transactionnels. |
+| Appel sortant | PostgreSQL, SQL/TCP `5432`, pour tracer les notifications, retries et statuts d'envoi. |
+| Appel sortant | RabbitMQ, AMQP `5672`, pour consommer, replanifier et publier en DLQ. |
 
 ### Architecture interne
 

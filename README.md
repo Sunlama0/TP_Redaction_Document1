@@ -1,6 +1,6 @@
 # Document de Conception Technique - SupEvents
 
-_Derniere mise a jour : 2026-05-12_
+_Derniere mise a jour : 2026-05-13_
 
 Ce depot contient la Documentation de Conception Technique (DCT) de SupEvents, plateforme de gestion d'evenements et de billetterie etudiante.
 
@@ -25,6 +25,7 @@ Ce depot contient la Documentation de Conception Technique (DCT) de SupEvents, p
 | 12. Annexes | [docs/12-annexes.md](docs/12-annexes.md) |
 | Audit qualite | [docs/audit-qualite.md](docs/audit-qualite.md) |
 | Validation CI | [docs/ci-validation.md](docs/ci-validation.md) |
+| Verification completude TP | [docs/verification-completude-tp.md](docs/verification-completude-tp.md) |
 
 ## Conventions de travail
 

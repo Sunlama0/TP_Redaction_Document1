@@ -1,6 +1,6 @@
 # 9. Exigences transverses
 
-_Derniere mise a jour : 2026-05-12_
+_Derniere mise a jour : 2026-05-13_
 
 ## 9.1 Securite - Analyse STRIDE
 
@@ -123,11 +123,11 @@ Le budget d'erreur mensuel est donc de 3 h 36 min. Au-dela de 75 % consomme, les
 
 ### c) Procedures liees aux droits des personnes
 
-| Procedure | Declencheur | Execute par | Delai contractuel | Traces conservees |
+| Procedure | Declencheur | Execute par | Delai contractuel | Traitement et traces conservees |
 |---|---|---|---|---|
-| Droit d'acces | Demande utilisateur authentifie ou demande support verifiee. | Support ou administrateur plateforme. | 30 jours maximum. | Date demande, identite verifiee, fichier exporte, date livraison. |
-| Droit a l'oubli | Demande utilisateur ou suppression de compte. | Administrateur plateforme avec validation RGPD. | 30 jours maximum. | Date demande, champs pseudonymises, justification des donnees conservees. |
-| Droit de rectification | Erreur sur nom, email ou donnees de profil. | Utilisateur si self-service, sinon support. | 30 jours maximum. | Ancienne valeur hachee, nouvelle valeur, auteur du changement. |
+| Droit d'acces | Demande utilisateur authentifie ou demande support verifiee. | Support ou administrateur plateforme. | 30 jours maximum. | Export JSON ou CSV contenant profil, roles, inscriptions, tickets, paiements non sensibles et notifications ; trace de la demande, identite verifiee, fichier livre et date de livraison. |
+| Droit a l'oubli | Demande utilisateur ou suppression de compte. | Administrateur plateforme avec validation RGPD. | 30 jours maximum. | Pseudonymisation du profil, des inscriptions et des billets ; conservation des references comptables non nominatives ; trace de la demande, champs pseudonymises et justification des donnees conservees. |
+| Droit de rectification | Erreur sur nom, email ou donnees de profil. | Utilisateur si self-service, sinon support. | 30 jours maximum. | Correction locale, propagation des metadonnees utiles a Stripe et suppression ou mise a jour des contacts SendGrid si necessaire ; trace de l'ancienne valeur hachee, nouvelle valeur et auteur du changement. |
 
 Cas tendu : si un utilisateur ayant paye demande l'oubli, SupEvents pseudonymise le compte, l'historique d'inscription et le billet. Les references de paiement necessaires aux obligations comptables sont conservees sans nom ni email directement identifiant.
 
